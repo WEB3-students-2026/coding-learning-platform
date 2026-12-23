@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
-    "db:seed": "tsx prisma/seed.ts"
+   "db:seed": "tsx prisma/seed.ts",
+"test": "tsx --test tests/curriculum.test.ts"
+},
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",
