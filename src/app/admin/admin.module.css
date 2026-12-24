@@ -1,0 +1,178 @@
+.root {
+  --ink: #28332b;
+  --forest: #53634c;
+  --sage: #879477;
+  --moss: #b8b99a;
+  --sand: #e1d8bc;
+  --paper: #f7f1e5;
+  --line: rgba(40, 51, 43, 0.2);
+
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.7;
+}
+.root *:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- الشريط الجانبي (أخضر) ---------- */
+.side {
+  background: var(--forest);
+  color: var(--paper);
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.brandSub { color: var(--sand); font-size: 0.875rem; margin-top: -0.25rem; }
+.nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.navBtn {
+  all: unset;
+  cursor: pointer;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  color: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navBtn:hover { background: rgba(247, 241, 229, 0.14); }
+.navActive { background: var(--paper); color: var(--ink); font-weight: 700; }
+.navActive:hover { background: var(--paper); }
+.badge { font-size: 0.8rem; background: var(--sand); color: var(--ink); border-radius: 99px; padding: 0 0.55rem; font-weight: 700; }
+.me { margin-top: auto; font-size: 0.875rem; color: var(--sand); border-top: 1px solid rgba(247, 241, 229, 0.3); padding-top: 1rem; }
+
+/* ---------- المحتوى (كريمي) ---------- */
+.main { padding: 2.25rem clamp(1rem, 3vw, 3rem) 4rem; min-width: 0; }
+.h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+.lead { color: var(--ink); opacity: 0.8; margin: 0 0 2rem; max-width: 60ch; }
+.h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.stat { background: var(--sand); border-radius: 1rem; padding: 1.1rem 1.25rem; }
+.statMain { background: var(--forest); color: var(--paper); }
+.statNum { font-size: 2.25rem; font-weight: 700; line-height: 1.1; }
+.statLbl { color: var(--ink); opacity: 0.8; font-size: 0.95rem; }
+.statMain .statLbl { color: var(--paper); opacity: 0.9; }
+
+/* ---------- الجداول والبطاقات ---------- */
+.panel { background: var(--sand); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
+.scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; min-width: 40rem; }
+.table th { text-align: right; font-weight: 700; color: var(--ink); padding: 0.6rem 0.75rem; border-bottom: 2px solid var(--forest); white-space: nowrap; }
+.table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: embed; font-size: 0.875rem; }
+.muted { color: var(--ink); opacity: 0.75; font-size: 0.875rem; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
+.input, .select {
+  font: inherit; color: inherit; background: var(--paper);
+  border: 1px solid var(--forest); border-radius: 0.6rem; padding: 0.5rem 0.75rem; min-height: 2.5rem;
+}
+.input { min-width: 14rem; flex: 1; }
+
+.btn {
+  font: inherit; cursor: pointer; border: 0; border-radius: 0.6rem; padding: 0.5rem 1rem; min-height: 2.5rem;
+  background: var(--forest); color: var(--paper); font-weight: 500;
+}
+.btn:hover { background: var(--ink); }
+.btnGhost { background: transparent; color: var(--ink); border: 1px solid var(--forest); }
+.btnGhost:hover { background: var(--moss); }
+.btnDanger { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.btnDanger:hover { background: var(--ink); color: var(--paper); }
+.btnSmall { padding: 0.25rem 0.7rem; min-height: 2rem; font-size: 0.875rem; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.tab { font: inherit; cursor: pointer; border: 1px solid var(--forest); background: transparent; color: var(--ink); border-radius: 99px; padding: 0.35rem 1.1rem; }
+.tabOn { background: var(--forest); color: var(--paper); }
+
+/* ---------- حالات التحكيم ---------- */
+.chip { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 99px; padding: 0.1rem 0.7rem; font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+.chip::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; }
+.ok { background: var(--sage); color: var(--ink); }
+.bad { background: var(--ink); color: var(--paper); }
+.wait { background: var(--paper); color: var(--ink); border: 1px solid var(--forest); }
+.statusGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.statusCard { font: inherit; text-align: right; cursor: pointer; background: var(--sand); border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.8rem 1rem; color: var(--ink); }
+.statusCard:hover { border-color: var(--forest); }
+.statusOn { border: 2px solid var(--forest); background: var(--moss); }
+.statusNum { font-size: 1.6rem; font-weight: 700; line-height: 1.2; display: block; }
+
+/* ---------- الدورات ---------- */
+.course { border-bottom: 1px solid var(--line); padding: 0.9rem 0; }
+.course:last-child { border-bottom: 0; }
+.courseHead { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; }
+.courseTitle { font-weight: 700; font-size: 1.05rem; }
+.tree { margin: 0.75rem 0 0; padding-inline-start: 1.25rem; color: var(--ink); }
+.tree li { margin: 0.15rem 0; }
+.tree ul { margin: 0.15rem 0 0.5rem; padding-inline-start: 1.25rem; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; align-items: end; margin-bottom: 1rem; padding: 1rem; background: var(--moss); border-radius: 0.9rem; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+.confirm { background: var(--ink); color: var(--paper); border-radius: 0.6rem; padding: 0.5rem 0.75rem; display: inline-flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.confirm .btn { background: var(--paper); color: var(--ink); }
+.confirm .btn:hover { background: var(--sand); }
+.confirm .btnGhost { background: transparent; color: var(--paper); border: 1px solid var(--paper); }
+.confirm .btnGhost:hover { background: rgba(247, 241, 229, 0.2); }
+.empty { padding: 2rem 1rem; text-align: center; color: var(--ink); opacity: 0.8; }
+
+@media (max-width: 52rem) {
+  .root { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; padding: 1rem; gap: 1rem; }
+  .nav { flex-direction: row; overflow-x: auto; }
+  .navBtn { white-space: nowrap; }
+  .me { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .navBtn, .statusCard { transition: background 0.15s, border-color 0.15s; }
+}
+
+/* ---------- قسم إعدادات المنصة بألوان اللوحة ---------- */
+.settingsWrap :global(.admin-tabs),
+.settingsWrap :global(.admin-content) {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--ink);
+}
+.settingsWrap :global(h2),
+.settingsWrap :global(label),
+.settingsWrap :global(strong) { color: var(--ink); }
+.settingsWrap :global(p),
+.settingsWrap :global(.admin-save-row span) { color: var(--ink); opacity: 0.8; }
+.settingsWrap :global(.admin-tab) { background: transparent; color: var(--ink); }
+.settingsWrap :global(.admin-tab.active) { background: var(--forest); color: var(--paper); }
+.settingsWrap :global(input),
+.settingsWrap :global(select) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--forest);
+  border-radius: 0.6rem;
+}
+.settingsWrap :global(.manage-row) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+.settingsWrap :global(.row-action) {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--forest);
+}
+.settingsWrap :global(.admin-intro) { background: var(--moss); color: var(--ink); border: 0; }
+.settingsWrap :global(.button-primary) { background: var(--forest); color: var(--paper); border: 0; }
+.settingsWrap :global(.button-primary:hover) { background: var(--ink); }
+
+
+/* ---------- قوائم الاختيار المنسدلة ---------- */
+.root select { color-scheme: light; }
+.root select option {
+  background: var(--paper);
+  color: var(--ink);
+}
