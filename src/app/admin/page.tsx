@@ -23,12 +23,14 @@ import type {
   Role,
   StatusCode,
 } from "./mockData";
+
 import AdminPanel from "./panel";
 
 const SECTIONS = [
   { id: "overview", label: "نظرة عامة" },
   { id: "users", label: "المستخدمون والصلاحيات" },
   { id: "content", label: "المحتوى التعليمي" },
+  { id: "badges", label: "إدارة الشارات" },
   { id: "judge", label: "مراقبة التحكيم" },
   { id: "settings", label: "إعدادات المنصة" },
   { id: "logs", label: "السجلات" },
@@ -36,6 +38,18 @@ const SECTIONS = [
 
 const cx = (...c: (string | false | undefined)[]) =>
   c.filter(Boolean).join(" ");
+
+/* ---------------- أنواع الشارات ---------------- */
+
+type BadgeItem = {
+  id: number;
+  name: string;
+  description: string;
+  xp: number;
+  active: boolean;
+};
+
+/* ---------------- شارة حالة التحكيم ---------------- */
 
 function StatusChip({ code }: { code: StatusCode }) {
   const st = STATUS[code];
@@ -154,6 +168,19 @@ function UsersSection({
     );
   };
 
+  const toggleStatus = (id: number) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === id
+          ? {
+              ...u,
+              status: u.status === "blocked" ? "active" : "blocked",
+            }
+          : u
+      )
+    );
+  };
+
   const remove = (id: number) => {
     setUsers((p) => p.filter((u) => u.id !== id));
     setConfirmId(null);
@@ -195,75 +222,90 @@ function UsersSection({
               <th>XP</th>
               <th>الستريك</th>
               <th>آخر نشاط</th>
+              <th>الحالة</th>
               <th>إجراءات</th>
             </tr>
           </thead>
 
           <tbody>
-            {list.map((u) => (
-              <tr key={u.id}>
-                <td className={s.mono}>{u.username}</td>
-                <td className={s.mono}>{u.email}</td>
+            {list.map((u) => {
+              const isBlocked = u.status === "blocked";
 
-                <td>
-                  <select
-                    className={s.select}
-                    value={u.role}
-                    onChange={(e) =>
-                      changeRole(u.id, e.target.value as Role)
-                    }
-                    aria-label={`دور ${u.username}`}
-                  >
-                    {Object.entries(ROLES).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </td>
+              return (
+                <tr key={u.id}>
+                  <td className={s.mono}>{u.username}</td>
+                  <td className={s.mono}>{u.email}</td>
 
-                <td>{u.xp_points}</td>
-                <td>{u.current_streak} يوم</td>
-                <td className={s.muted}>{u.last_active_date}</td>
-
-                <td>
-                  {confirmId === u.id ? (
-                    <span className={s.confirm}>
-                      حذف هذا المستخدم؟
-
-                      <button
-                        className={cx(s.btn, s.btnSmall)}
-                        onClick={() => remove(u.id)}
-                      >
-                        نعم، احذف
-                      </button>
-
-                      <button
-                        className={cx(
-                          s.btn,
-                          s.btnGhost,
-                          s.btnSmall
-                        )}
-                        onClick={() => setConfirmId(null)}
-                      >
-                        إلغاء
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      className={cx(
-                        s.btn,
-                        s.btnDanger,
-                        s.btnSmall
-                      )}
-                      onClick={() => setConfirmId(u.id)}
+                  <td>
+                    <select
+                      className={s.select}
+                      value={u.role}
+                      onChange={(e) =>
+                        changeRole(u.id, e.target.value as Role)
+                      }
+                      aria-label={`دور ${u.username}`}
                     >
-                      حذف
+                      {Object.entries(ROLES).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
+                  <td>{u.xp_points}</td>
+                  <td>{u.current_streak} يوم</td>
+                  <td className={s.muted}>{u.last_active_date}</td>
+
+                  <td>
+                    <span
+                      className={cx(
+                        s.chip,
+                        isBlocked ? s.bad : s.ok
+                      )}
+                    >
+                      {isBlocked ? "محظور" : "مفعّل"}
+                    </span>
+
+                    <button
+                      className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                      onClick={() => toggleStatus(u.id)}
+                    >
+                      {isBlocked ? "إلغاء الحظر" : "حظر"}
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+
+                  <td>
+                    {confirmId === u.id ? (
+                      <span className={s.confirm}>
+                        حذف هذا المستخدم؟
+
+                        <button
+                          className={cx(s.btn, s.btnSmall)}
+                          onClick={() => remove(u.id)}
+                        >
+                          نعم، احذف
+                        </button>
+
+                        <button
+                          className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                          onClick={() => setConfirmId(null)}
+                        >
+                          إلغاء
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        className={cx(s.btn, s.btnDanger, s.btnSmall)}
+                        onClick={() => setConfirmId(u.id)}
+                      >
+                        حذف
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
@@ -294,6 +336,9 @@ function ContentSection({
   const [open, setOpen] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
 
+  const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
+  const [editingChallengeId, setEditingChallengeId] = useState<number | null>(null);
+
   const [cf, setCf] = useState({
     title: "",
     programming_language: "Python",
@@ -321,63 +366,200 @@ function ContentSection({
   const lessonName = (id: number) =>
     lessons.find((l) => l.id === id)?.title ?? "—";
 
+  /* إعادة ضبط نموذج الدورة */
+
+  const resetCourseForm = () => {
+    setCf({
+      title: "",
+      programming_language: "Python",
+      difficulty: "مبتدئ",
+      is_premium: "false",
+    });
+    setEditingCourseId(null);
+    setShowForm(false);
+  };
+
+  /* إعادة ضبط نموذج التحدي */
+
+  const resetChallengeForm = () => {
+    setCh({
+      title: "",
+      lesson_id: "",
+      xp_reward: 10,
+      time_limit_ms: 1000,
+      memory_limit_mb: 128,
+    });
+    setEditingChallengeId(null);
+    setShowForm(false);
+  };
+
+  /* نشر الدورة وإلغاء نشرها */
+
   const togglePublish = (id: number) => {
-    setCourses((p) =>
-      p.map((c) =>
-        c.id === id
-          ? { ...c, is_published: !c.is_published }
-          : c
+    setCourses((prev) =>
+      prev.map((course) =>
+        course.id === id
+          ? { ...course, is_published: !course.is_published }
+          : course
       )
     );
   };
 
+  /* فتح نموذج تعديل الدورة */
+
+  const editCourse = (course: Course) => {
+    setCf({
+      title: course.title,
+      programming_language: course.programming_language,
+      difficulty: course.difficulty,
+      is_premium: course.is_premium ? "true" : "false",
+    });
+
+    setEditingCourseId(course.id);
+    setEditingChallengeId(null);
+    setTab("courses");
+    setShowForm(true);
+  };
+
+  /* إضافة دورة أو حفظ تعديلها */
+
+  const saveCourse = () => {
+    if (!cf.title.trim()) {
+      alert("يرجى إدخال عنوان الدورة.");
+      return;
+    }
+
+    if (editingCourseId !== null) {
+      setCourses((prev) =>
+        prev.map((course) =>
+          course.id === editingCourseId
+            ? {
+                ...course,
+                title: cf.title.trim(),
+                programming_language: cf.programming_language,
+                difficulty: cf.difficulty,
+                is_premium: cf.is_premium === "true",
+              }
+            : course
+        )
+      );
+    } else {
+      setCourses((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          title: cf.title.trim(),
+          programming_language: cf.programming_language,
+          difficulty: cf.difficulty,
+          is_premium: cf.is_premium === "true",
+          is_published: false,
+          instructor: "—",
+          modules: [],
+        },
+      ]);
+    }
+
+    resetCourseForm();
+  };
+
+  /* حذف الدورة والتحديات المرتبطة بدروسها */
+
   const deleteCourse = (id: number) => {
-    setCourses((p) => p.filter((c) => c.id !== id));
+    const course = courses.find((item) => item.id === id);
+
+    if (!window.confirm(`هل تريد حذف الدورة "${course?.title ?? ""}"؟`)) {
+      return;
+    }
+
+    const courseLessonIds =
+      course?.modules.flatMap((module) =>
+        module.lessons.map((lesson) => lesson.id)
+      ) ?? [];
+
+    setCourses((prev) => prev.filter((item) => item.id !== id));
+
+    setChallenges((prev) =>
+      prev.filter(
+        (challenge) => !courseLessonIds.includes(challenge.lesson_id)
+      )
+    );
+
+    if (editingCourseId === id) resetCourseForm();
+    setOpen(null);
   };
 
-  const addCourse = () => {
-    if (!cf.title.trim()) return;
+  /* فتح نموذج تعديل التحدي */
 
-    setCourses((p) => [
-      ...p,
-      {
-        id: Date.now(),
-        title: cf.title.trim(),
-        programming_language: cf.programming_language,
-        difficulty: cf.difficulty,
-        is_premium: cf.is_premium === "true",
-        is_published: false,
-        instructor: "—",
-        modules: [],
-      },
-    ]);
+  const editChallenge = (challenge: Challenge) => {
+    setCh({
+      title: challenge.title,
+      lesson_id: String(challenge.lesson_id),
+      xp_reward: challenge.xp_reward,
+      time_limit_ms: challenge.time_limit_ms,
+      memory_limit_mb: challenge.memory_limit_mb,
+    });
 
-    setCf({ ...cf, title: "" });
-    setShowForm(false);
+    setEditingChallengeId(challenge.id);
+    setEditingCourseId(null);
+    setTab("challenges");
+    setShowForm(true);
   };
 
-  const addChallenge = () => {
-    if (!ch.title.trim() || !ch.lesson_id) return;
+  /* إضافة تحدٍ أو حفظ تعديله */
 
-    setChallenges((p) => [
-      ...p,
-      {
-        id: Date.now(),
-        title: ch.title.trim(),
-        lesson_id: Number(ch.lesson_id),
-        xp_reward: ch.xp_reward,
-        time_limit_ms: ch.time_limit_ms,
-        memory_limit_mb: ch.memory_limit_mb,
-        test_cases: 0,
-      },
-    ]);
+  const saveChallenge = () => {
+    if (!ch.title.trim() || !ch.lesson_id) {
+      alert("يرجى إدخال عنوان التحدي واختيار الدرس.");
+      return;
+    }
 
-    setCh({ ...ch, title: "" });
-    setShowForm(false);
+    if (editingChallengeId !== null) {
+      setChallenges((prev) =>
+        prev.map((challenge) =>
+          challenge.id === editingChallengeId
+            ? {
+                ...challenge,
+                title: ch.title.trim(),
+                lesson_id: Number(ch.lesson_id),
+                xp_reward: ch.xp_reward,
+                time_limit_ms: ch.time_limit_ms,
+                memory_limit_mb: ch.memory_limit_mb,
+              }
+            : challenge
+        )
+      );
+    } else {
+      setChallenges((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          title: ch.title.trim(),
+          lesson_id: Number(ch.lesson_id),
+          xp_reward: ch.xp_reward,
+          time_limit_ms: ch.time_limit_ms,
+          memory_limit_mb: ch.memory_limit_mb,
+          test_cases: 0,
+        },
+      ]);
+    }
+
+    resetChallengeForm();
   };
+
+  /* حذف التحدي */
 
   const deleteChallenge = (id: number) => {
-    setChallenges((p) => p.filter((c) => c.id !== id));
+    const challenge = challenges.find((item) => item.id === id);
+
+    if (!window.confirm(`هل تريد حذف التحدي "${challenge?.title ?? ""}"؟`)) {
+      return;
+    }
+
+    setChallenges((prev) =>
+      prev.filter((item) => item.id !== id)
+    );
+
+    if (editingChallengeId === id) resetChallengeForm();
   };
 
   return (
@@ -390,6 +572,8 @@ function ContentSection({
           onClick={() => {
             setTab("courses");
             setShowForm(false);
+            setEditingCourseId(null);
+            setEditingChallengeId(null);
           }}
         >
           الدورات والدروس
@@ -398,13 +582,12 @@ function ContentSection({
         <button
           role="tab"
           aria-selected={tab === "challenges"}
-          className={cx(
-            s.tab,
-            tab === "challenges" && s.tabOn
-          )}
+          className={cx(s.tab, tab === "challenges" && s.tabOn)}
           onClick={() => {
             setTab("challenges");
             setShowForm(false);
+            setEditingCourseId(null);
+            setEditingChallengeId(null);
           }}
         >
           التحديات (التمارين)
@@ -414,14 +597,38 @@ function ContentSection({
       <div className={s.toolbar}>
         <button
           className={s.btn}
-          onClick={() => setShowForm((v) => !v)}
+          onClick={() => {
+            if (showForm) {
+              tab === "courses"
+                ? resetCourseForm()
+                : resetChallengeForm();
+            } else {
+              tab === "courses"
+                ? resetCourseForm()
+                : resetChallengeForm();
+
+              setShowForm(true);
+            }
+          }}
         >
-          {tab === "courses" ? "إضافة دورة" : "إضافة تحدٍّ"}
+          {showForm
+            ? "إغلاق النموذج"
+            : tab === "courses"
+              ? "إضافة دورة"
+              : "إضافة تحدٍّ"}
         </button>
       </div>
 
+      {/* نموذج إضافة وتعديل الدورة */}
+
       {showForm && tab === "courses" && (
         <div className={s.form}>
+          <h2 className={s.h2}>
+            {editingCourseId !== null
+              ? "تعديل بيانات الدورة"
+              : "إضافة دورة جديدة"}
+          </h2>
+
           <label className={s.field}>
             عنوان الدورة
             <input
@@ -445,9 +652,9 @@ function ContentSection({
                 })
               }
             >
-              {["Python", "C++", "JavaScript", "Java", "PHP"].map(
-                (l) => (
-                  <option key={l}>{l}</option>
+              {["Python", "C++", "JavaScript", "Java", "PHP", "HTML + CSS"].map(
+                (language) => (
+                  <option key={language}>{language}</option>
                 )
               )}
             </select>
@@ -462,14 +669,14 @@ function ContentSection({
                 setCf({ ...cf, difficulty: e.target.value })
               }
             >
-              {["مبتدئ", "متوسط", "متقدم"].map((l) => (
-                <option key={l}>{l}</option>
+              {["مبتدئ", "متوسط", "متقدم"].map((level) => (
+                <option key={level}>{level}</option>
               ))}
             </select>
           </label>
 
           <label className={s.field}>
-            النوع
+            نوع الدورة
             <select
               className={s.select}
               value={cf.is_premium}
@@ -478,18 +685,37 @@ function ContentSection({
               }
             >
               <option value="false">مجانية</option>
-              <option value="true">مدفوعة (premium)</option>
+              <option value="true">مدفوعة</option>
             </select>
           </label>
 
-          <button className={s.btn} onClick={addCourse}>
-            حفظ الدورة
-          </button>
+          <div className={s.actions}>
+            <button className={s.btn} onClick={saveCourse}>
+              {editingCourseId !== null
+                ? "حفظ التعديلات"
+                : "حفظ الدورة"}
+            </button>
+
+            <button
+              className={cx(s.btn, s.btnGhost)}
+              onClick={resetCourseForm}
+            >
+              إلغاء
+            </button>
+          </div>
         </div>
       )}
 
+      {/* نموذج إضافة وتعديل التحدي */}
+
       {showForm && tab === "challenges" && (
         <div className={s.form}>
+          <h2 className={s.h2}>
+            {editingChallengeId !== null
+              ? "تعديل بيانات التحدي"
+              : "إضافة تحدٍ جديد"}
+          </h2>
+
           <label className={s.field}>
             عنوان التحدي
             <input
@@ -512,9 +738,9 @@ function ContentSection({
             >
               <option value="">اختر درساً</option>
 
-              {lessons.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.course} – {l.title}
+              {lessons.map((lesson) => (
+                <option key={lesson.id} value={lesson.id}>
+                  {lesson.course} – {lesson.title}
                 </option>
               ))}
             </select>
@@ -530,7 +756,7 @@ function ContentSection({
               onChange={(e) =>
                 setCh({
                   ...ch,
-                  xp_reward: Number(e.target.value),
+                  xp_reward: Math.max(0, Number(e.target.value)),
                 })
               }
             />
@@ -546,7 +772,7 @@ function ContentSection({
               onChange={(e) =>
                 setCh({
                   ...ch,
-                  time_limit_ms: Number(e.target.value),
+                  time_limit_ms: Math.max(100, Number(e.target.value)),
                 })
               }
             />
@@ -562,17 +788,30 @@ function ContentSection({
               onChange={(e) =>
                 setCh({
                   ...ch,
-                  memory_limit_mb: Number(e.target.value),
+                  memory_limit_mb: Math.max(16, Number(e.target.value)),
                 })
               }
             />
           </label>
 
-          <button className={s.btn} onClick={addChallenge}>
-            حفظ التحدي
-          </button>
+          <div className={s.actions}>
+            <button className={s.btn} onClick={saveChallenge}>
+              {editingChallengeId !== null
+                ? "حفظ التعديلات"
+                : "حفظ التحدي"}
+            </button>
+
+            <button
+              className={cx(s.btn, s.btnGhost)}
+              onClick={resetChallengeForm}
+            >
+              إلغاء
+            </button>
+          </div>
         </div>
       )}
+
+      {/* قائمة الدورات */}
 
       {tab === "courses" ? (
         <div className={s.panel}>
@@ -582,16 +821,16 @@ function ContentSection({
             </div>
           )}
 
-          {courses.map((c) => (
-            <div className={s.course} key={c.id}>
+          {courses.map((course) => (
+            <div className={s.course} key={course.id}>
               <div className={s.courseHead}>
                 <div>
-                  <div className={s.courseTitle}>{c.title}</div>
+                  <div className={s.courseTitle}>{course.title}</div>
 
                   <div className={s.muted}>
-                    {c.programming_language} · {c.difficulty} ·{" "}
-                    {c.is_premium ? "مدفوعة" : "مجانية"} · المدرّس:{" "}
-                    {c.instructor}
+                    {course.programming_language} · {course.difficulty} ·{" "}
+                    {course.is_premium ? "مدفوعة" : "مجانية"} · المدرّس:{" "}
+                    {course.instructor}
                   </div>
                 </div>
 
@@ -599,62 +838,57 @@ function ContentSection({
                   <span
                     className={cx(
                       s.chip,
-                      c.is_published ? s.ok : s.wait
+                      course.is_published ? s.ok : s.wait
                     )}
                   >
-                    {c.is_published ? "منشورة" : "مسودة"}
+                    {course.is_published ? "منشورة" : "مسودة"}
                   </span>
 
                   <button
-                    className={cx(
-                      s.btn,
-                      s.btnGhost,
-                      s.btnSmall
-                    )}
-                    onClick={() => togglePublish(c.id)}
+                    className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                    onClick={() => togglePublish(course.id)}
                   >
-                    {c.is_published ? "إلغاء النشر" : "نشر"}
+                    {course.is_published ? "إلغاء النشر" : "نشر"}
                   </button>
 
                   <button
-                    className={cx(
-                      s.btn,
-                      s.btnGhost,
-                      s.btnSmall
-                    )}
+                    className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                    onClick={() => editCourse(course)}
+                  >
+                    تعديل
+                  </button>
+
+                  <button
+                    className={cx(s.btn, s.btnGhost, s.btnSmall)}
                     onClick={() =>
-                      setOpen(open === c.id ? null : c.id)
+                      setOpen(open === course.id ? null : course.id)
                     }
-                    aria-expanded={open === c.id}
+                    aria-expanded={open === course.id}
                   >
-                    {open === c.id ? "إخفاء الدروس" : "عرض الدروس"}
+                    {open === course.id ? "إخفاء الدروس" : "عرض الدروس"}
                   </button>
 
                   <button
-                    className={cx(
-                      s.btn,
-                      s.btnDanger,
-                      s.btnSmall
-                    )}
-                    onClick={() => deleteCourse(c.id)}
+                    className={cx(s.btn, s.btnDanger, s.btnSmall)}
+                    onClick={() => deleteCourse(course.id)}
                   >
                     حذف
                   </button>
                 </div>
               </div>
 
-              {open === c.id && (
+              {open === course.id && (
                 <ul className={s.tree}>
-                  {c.modules.length === 0 && (
+                  {course.modules.length === 0 && (
                     <li>لا توجد وحدات بعد.</li>
                   )}
 
-                  {c.modules.map((m) => (
-                    <li key={m.id}>
-                      {m.title}
+                  {course.modules.map((module) => (
+                    <li key={module.id}>
+                      {module.title}
                       <ul>
-                        {m.lessons.map((l) => (
-                          <li key={l.id}>{l.title}</li>
+                        {module.lessons.map((lesson) => (
+                          <li key={lesson.id}>{lesson.title}</li>
                         ))}
                       </ul>
                     </li>
@@ -665,6 +899,8 @@ function ContentSection({
           ))}
         </div>
       ) : (
+        /* قائمة التحديات */
+
         <div className={cx(s.panel, s.scroll)}>
           <table className={s.table}>
             <thead>
@@ -675,34 +911,41 @@ function ContentSection({
                 <th>الوقت</th>
                 <th>الذاكرة</th>
                 <th>حالات الاختبار</th>
-                <th></th>
+                <th>الإجراءات</th>
               </tr>
             </thead>
 
             <tbody>
-              {challenges.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.title}</td>
+              {challenges.map((challenge) => (
+                <tr key={challenge.id}>
+                  <td>{challenge.title}</td>
                   <td className={s.muted}>
-                    {lessonName(c.lesson_id)}
+                    {lessonName(challenge.lesson_id)}
                   </td>
-                  <td>{c.xp_reward}</td>
-                  <td className={s.mono}>{c.time_limit_ms}ms</td>
+                  <td>{challenge.xp_reward}</td>
                   <td className={s.mono}>
-                    {c.memory_limit_mb}MB
+                    {challenge.time_limit_ms}ms
                   </td>
-                  <td>{c.test_cases}</td>
+                  <td className={s.mono}>
+                    {challenge.memory_limit_mb}MB
+                  </td>
+                  <td>{challenge.test_cases}</td>
                   <td>
-                    <button
-                      className={cx(
-                        s.btn,
-                        s.btnDanger,
-                        s.btnSmall
-                      )}
-                      onClick={() => deleteChallenge(c.id)}
-                    >
-                      حذف
-                    </button>
+                    <div className={s.actions}>
+                      <button
+                        className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                        onClick={() => editChallenge(challenge)}
+                      >
+                        تعديل
+                      </button>
+
+                      <button
+                        className={cx(s.btn, s.btnDanger, s.btnSmall)}
+                        onClick={() => deleteChallenge(challenge.id)}
+                      >
+                        حذف
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -716,6 +959,250 @@ function ContentSection({
           )}
         </div>
       )}
+    </>
+  );
+}
+
+/* ---------------- إدارة الشارات ---------------- */
+
+function BadgesSection({
+  badges,
+  setBadges,
+}: {
+  badges: BadgeItem[];
+  setBadges: Dispatch<SetStateAction<BadgeItem[]>>;
+}) {
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [xp, setXp] = useState(50);
+
+  const resetForm = () => {
+    setName("");
+    setDescription("");
+    setXp(50);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const saveBadge = () => {
+    if (!name.trim() || !description.trim() || xp < 0) return;
+
+    if (editingId !== null) {
+      setBadges((prev) =>
+        prev.map((badge) =>
+          badge.id === editingId
+            ? {
+                ...badge,
+                name: name.trim(),
+                description: description.trim(),
+                xp,
+              }
+            : badge
+        )
+      );
+    } else {
+      setBadges((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          name: name.trim(),
+          description: description.trim(),
+          xp,
+          active: true,
+        },
+      ]);
+    }
+
+    resetForm();
+  };
+
+  const editBadge = (badge: BadgeItem) => {
+    setEditingId(badge.id);
+    setName(badge.name);
+    setDescription(badge.description);
+    setXp(badge.xp);
+    setShowForm(true);
+  };
+
+  const toggleBadge = (id: number) => {
+    setBadges((prev) =>
+      prev.map((badge) =>
+        badge.id === id
+          ? { ...badge, active: !badge.active }
+          : badge
+      )
+    );
+  };
+
+  const deleteBadge = (id: number) => {
+    if (!window.confirm("هل تريد حذف هذه الشارة؟")) return;
+
+    setBadges((prev) => prev.filter((badge) => badge.id !== id));
+
+    if (editingId === id) {
+      resetForm();
+    }
+  };
+
+  return (
+    <>
+      <div className={s.toolbar}>
+        <button
+          className={s.btn}
+          onClick={() => {
+            if (showForm) {
+              resetForm();
+            } else {
+              setShowForm(true);
+            }
+          }}
+        >
+          {showForm ? "إلغاء" : "إضافة شارة جديدة"}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className={s.form}>
+          <label className={s.field}>
+            اسم الشارة
+            <input
+              className={s.input}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="مثال: مبرمج مبتدئ"
+            />
+          </label>
+
+          <label className={s.field}>
+            وصف الشارة
+            <input
+              className={s.input}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="وصف مختصر للشارة"
+            />
+          </label>
+
+          <label className={s.field}>
+            مكافأة XP
+            <input
+              type="number"
+              min="0"
+              className={s.input}
+              value={xp}
+              onChange={(e) => setXp(Number(e.target.value))}
+            />
+          </label>
+
+          <div className={s.actions}>
+            <button
+              className={s.btn}
+              onClick={saveBadge}
+              disabled={!name.trim() || !description.trim() || xp < 0}
+            >
+              {editingId !== null ? "حفظ التعديلات" : "إضافة الشارة"}
+            </button>
+
+            <button
+              className={cx(s.btn, s.btnGhost)}
+              onClick={resetForm}
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className={s.panel}>
+        <div className={s.stats}>
+          <div className={s.stat}>
+            <div className={s.statNum}>{badges.length}</div>
+            <div className={s.statLbl}>إجمالي الشارات</div>
+          </div>
+
+          <div className={s.stat}>
+            <div className={s.statNum}>
+              {badges.filter((b) => b.active).length}
+            </div>
+            <div className={s.statLbl}>شارات مفعّلة</div>
+          </div>
+
+          <div className={s.stat}>
+            <div className={s.statNum}>
+              {badges.filter((b) => !b.active).length}
+            </div>
+            <div className={s.statLbl}>شارات متوقفة</div>
+          </div>
+        </div>
+
+        <h2 className={s.h2}>قائمة الشارات</h2>
+
+        {badges.length === 0 ? (
+          <div className={s.empty}>لا توجد شارات حالياً.</div>
+        ) : (
+          <div className={s.scroll}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>اسم الشارة</th>
+                  <th>الوصف</th>
+                  <th>المكافأة</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {badges.map((badge) => (
+                  <tr key={badge.id}>
+                    <td>
+                      <strong>{badge.name}</strong>
+                    </td>
+                    <td>{badge.description}</td>
+                    <td>{badge.xp} XP</td>
+                    <td>
+                      <span
+                        className={cx(
+                          s.chip,
+                          badge.active ? s.ok : s.wait
+                        )}
+                      >
+                        {badge.active ? "مفعّلة" : "متوقفة"}
+                      </span>
+                    </td>
+                    <td>
+                      <div className={s.actions}>
+                        <button
+                          className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                          onClick={() => editBadge(badge)}
+                        >
+                          تعديل
+                        </button>
+
+                        <button
+                          className={cx(s.btn, s.btnGhost, s.btnSmall)}
+                          onClick={() => toggleBadge(badge.id)}
+                        >
+                          {badge.active ? "إيقاف" : "تفعيل"}
+                        </button>
+
+                        <button
+                          className={cx(s.btn, s.btnDanger, s.btnSmall)}
+                          onClick={() => deleteBadge(badge.id)}
+                        >
+                          حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -743,10 +1230,7 @@ function JudgeSection({
     <>
       <div className={s.statusGrid}>
         <button
-          className={cx(
-            s.statusCard,
-            f === "all" && s.statusOn
-          )}
+          className={cx(s.statusCard, f === "all" && s.statusOn)}
           onClick={() => setF("all")}
         >
           <span className={s.statusNum}>
@@ -870,10 +1354,7 @@ function LogsSection({ logs }: { logs: Log[] }) {
               <tr key={l.id}>
                 <td>
                   <span
-                    className={cx(
-                      s.chip,
-                      s[tone[l.level]]
-                    )}
+                    className={cx(s.chip, s[tone[l.level]])}
                   >
                     {name[l.level]}
                   </span>
@@ -899,6 +1380,30 @@ export default function AdminDashboard() {
   const [challenges, setChallenges] =
     useState<Challenge[]>(CHALLENGES);
 
+  const [badges, setBadges] = useState<BadgeItem[]>([
+    {
+      id: 1,
+      name: "بداية الرحلة",
+      description: "إكمال أول درس تعليمي.",
+      xp: 50,
+      active: true,
+    },
+    {
+      id: 2,
+      name: "المبرمج النشيط",
+      description: "حل 10 تحديات برمجية.",
+      xp: 100,
+      active: true,
+    },
+    {
+      id: 3,
+      name: "خبير التحديات",
+      description: "الحصول على 20 إجابة صحيحة.",
+      xp: 200,
+      active: false,
+    },
+  ]);
+
   const failing = SUBMISSIONS.filter((x) =>
     ["WA", "TLE", "RE", "CE"].includes(x.status)
   ).length;
@@ -909,9 +1414,11 @@ export default function AdminDashboard() {
   const leads: Record<string, string> = {
     overview: "ملخص سريع لحالة المنصة.",
     users:
-      "غيّر أدوار المستخدمين (طالب، مدرّس، مدير) وابحث عنهم أو احذفهم.",
+      "غيّر أدوار المستخدمين وابحث عنهم، واحظرهم أو ألغِ حظرهم، أو احذفهم.",
     content:
-      "انشر الدورات واطّلع على وحداتها ودروسها، وأضف تحديات برمجية مرتبطة بالدروس.",
+      "انشر الدورات واطّلع على وحداتها ودروسها، وأضف وعدّل التحديات البرمجية المرتبطة بالدروس.",
+    badges:
+      "إدارة شارات الإنجاز ومكافآت XP وتفعيلها وإيقافها.",
     judge:
       "تابع حالة كل محاولة إرسال من لحظة وصولها إلى الطابور حتى ظهور النتيجة.",
     logs: "أحداث النظام والتنبيهات والأخطاء.",
@@ -982,6 +1489,13 @@ export default function AdminDashboard() {
           />
         )}
 
+        {section === "badges" && (
+          <BadgesSection
+            badges={badges}
+            setBadges={setBadges}
+          />
+        )}
+
         {section === "judge" && (
           <JudgeSection submissions={SUBMISSIONS} />
         )}
@@ -989,6 +1503,7 @@ export default function AdminDashboard() {
         {section === "logs" && (
           <LogsSection logs={LOGS} />
         )}
+
         {section === "settings" && (
           <div className={s.settingsWrap}>
             <AdminPanel />

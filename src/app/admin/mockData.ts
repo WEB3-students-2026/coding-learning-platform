@@ -2,8 +2,15 @@ export type Role = "student" | "instructor" | "admin";
 export type StatusCode = "PENDING" | "RUNNING" | "AC" | "WA" | "TLE" | "RE" | "CE";
 
 export interface User {
-  id: number; username: string; email: string; role: Role;
-  xp_points: number; current_streak: number; last_active_date: string; created_at: string;
+  id: number;
+  username: string;
+  email: string;
+  role: Role;
+  xp_points: number;
+  current_streak: number;
+  last_active_date: string;
+  created_at: string;
+  status?: "active" | "blocked";
 }
 export interface Lesson { id: number; title: string }
 export interface Module { id: number; title: string; lessons: Lesson[] }
