@@ -10,6 +10,7 @@ import {
   Languages,
   Settings2,
   Trophy,
+  UserRound,
   Zap,
 } from "lucide-react";
 import { useLearningProgress } from "./progress-provider";
@@ -21,6 +22,8 @@ const links = [
   { id: "practice", href: "/practice", label: "التدريب العملي", icon: Code2 },
   { id: "quiz", href: "/quiz", label: "الاختبارات", icon: Compass },
   { id: "rewards", href: "/rewards", label: "الإنجازات والجوائز", icon: Trophy },
+  // مدخل الملف الشخصي: معلومات الطالب وإنجازاته وتقدمه ودوراته وشهاداته.
+  { id: "profile", href: "/profile", label: "الملف الشخصي", icon: UserRound },
 ] as const;
 
 export type AppSection = (typeof links)[number]["id"];
