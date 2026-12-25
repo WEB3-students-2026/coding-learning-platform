@@ -8,6 +8,7 @@ import {
   Flame,
   Home,
   Languages,
+  LogIn,
   Settings2,
   Trophy,
   Zap,
@@ -21,6 +22,8 @@ const links = [
   { id: "practice", href: "/practice", label: "التدريب العملي", icon: Code2 },
   { id: "quiz", href: "/quiz", label: "الاختبارات", icon: Compass },
   { id: "rewards", href: "/rewards", label: "الإنجازات والجوائز", icon: Trophy },
+  // مدخل واجهة الحسابات: تسجيل الدخول وإنشاء الحساب واستعادة كلمة المرور.
+  { id: "auth", href: "/auth/login", label: "الحسابات", icon: LogIn },
 ] as const;
 
 export type AppSection = (typeof links)[number]["id"];
