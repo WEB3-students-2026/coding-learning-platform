@@ -18,7 +18,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-  radial-gradient(ellipse at 87% 4%, rgba(225,216,188,0.45), transparent ...),
+  radial-gradient(ellipse at 87% 4%, rgba(225,216,188,0.45), transparent 55%),
     var(--paper);
   font-family: "Tajawal", "Noto Sans Arabic", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -449,4 +449,225 @@ a.language-card:hover { border-color: #a8cec0; transform: translateY(-1px); }
   .reward-next-step .button-primary { width: 100%; }
   .top-actions { gap: 8px; }
   .xp-chip, .streak { font-size: 9px; }
+}
+/* واجهة التدريب العملي فقط */
+
+.practice-spotlight {
+  color: #F7F1E5;
+  background: #28332B;
+  border: 1px solid #53634C;
+}
+
+.practice-spotlight .challenge-kicker {
+  color: #E1D8BC;
+}
+
+.practice-spotlight h2 {
+  color: #F7F1E5;
+}
+
+.practice-spotlight p {
+  color: #E1D8BC;
+}
+
+.practice-reward {
+  color: #E1D8BC;
+}
+
+.practice-mark {
+  color: #F7F1E5;
+  border-color: #879477;
+  background: #53634C;
+}
+/* بطاقات المساعدة */
+.practice-help,
+.practice-challenge-item {
+  color: #28332B;
+  background: #E1D8BC;
+  border: 1px solid #B8B99A;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.practice-help strong,
+.practice-challenge-item strong {
+  color: #28332B;
+}
+
+.practice-help p,
+.practice-challenge-item small {
+  color: #53634C;
+}
+
+.practice-list-heading h2 {
+  color: #28332B;
+}
+
+.practice-list-heading span {
+  color: #53634C;
+}
+
+.practice-help .help-icon {
+  color: #28332B;
+  background: #E1D8BC;
+}
+
+.practice-help .help-icon.success {
+  color: #F7F1E5;
+  background: #53634C;
+}
+
+.challenge-list-mark {
+  color: #28332B;
+  background: #E1D8BC;
+}
+
+.practice-challenge-item > svg {
+  color: #53634C;
+}
+
+.practice-challenge-item:hover {
+  border-color: #53634C;
+  background: #E1D8BC;
+}
+
+.practice-limit-note {
+  color: #53634C;
+}
+/* محرر الاكواد */
+.practice-main .challenge-panel {
+  color: #28332B;
+  border-color: #B8B99A;
+  background: #F7F1E5;
+}
+
+.practice-main .challenge-heading {
+  border-bottom-color: #B8B99A;
+}
+
+.practice-main .challenge-heading h2 {
+  color: #28332B;
+}
+
+.practice-main .challenge-kicker {
+  color: #53634C;
+}
+
+.practice-main .icon-button {
+  color: #28332B;
+  border-color: #B8B99A;
+  background: #E1D8BC;
+}
+
+.practice-main .icon-button:hover {
+  color: #F7F1E5;
+  border-color: #28332B;
+  background: #53634C;
+}
+
+.practice-main .editor-toolbar {
+  color: #F7F1E5;
+  border-bottom-color: #28332B;
+  background: #53634C;
+}
+
+.practice-main .editor-toolbar i {
+  background: #E1D8BC;
+}
+
+.practice-main .code-editor {
+  color: #F7F1E5;
+  caret-color: #E1D8BC;
+  background: #28332B;
+}
+
+.practice-main .code-editor:focus-visible {
+  outline: 2px solid #879477;
+  outline-offset: -3px;
+}
+/* ازرار التشغيل */
+.practice-main .challenge-actions {
+  color: #F7F1E5;
+  border-top-color: #53634C;
+  background: #53634C;
+}
+
+.practice-main .challenge-actions > span {
+  color: #F7F1E5;
+}
+
+.practice-main .run-button {
+  color: #F7F1E5;
+  border: 1px solid #879477;
+  background: #28332B;
+}
+
+.practice-main .run-button:hover {
+  color: #28332B;
+  border-color: #E1D8BC;
+  background: #E1D8BC;
+}
+
+.practice-main .run-button:focus-visible,
+.practice-main .icon-button:focus-visible,
+.practice-challenge-item:focus-visible {
+  outline: 2px solid #879477;
+  outline-offset: 2px;
+}
+
+.practice-main .test-console {
+  color: #28332B;
+  background: #F7F1E5;
+}
+
+.practice-main .console-heading {
+  color: #28332B;
+}
+
+.practice-main .console-heading span,
+.practice-main .console-empty {
+  color: #53634C;
+}
+
+.practice-main .test-result {
+  border-bottom-color: #B8B99A;
+}
+
+.practice-main .test-result.passed {
+  color: #53634C;
+}
+
+.practice-main .test-result.failed {
+  color: #28332B;
+}
+
+.practice-main .test-result code {
+  color: #28332B;
+}
+
+.practice-main .challenge-success {
+  padding: 9px 10px;
+  border: 1px solid #879477;
+  border-radius: 6px;
+  color: #28332B;
+  background: #E1D8BC;
+}
+/* حركة بطاقات المساعدة والتحديات */
+
+.practice-aside .practice-help:hover {
+  background: #F7F1E5;
+  border-color: #53634C;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(40, 51, 43, 0.12);
+}
+
+/* حركة بطاقات التحديات الأخرى */
+
+.practice-challenge-item:hover {
+  background: #F7F1E5;
+  border-color: #53634C;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(40, 51, 43, 0.10);
 }
